@@ -1,10 +1,4 @@
-# Zeeph's Depot Fork
-
-> depot: a Python library of map-making utilities for Subway Builder
-
-This is a fork modified for my own use cases.
-
-It primarily adds extra configurability settings that I need. And usage/functionality documentation. The original Depot repo unfortunately is not a bastion of documentation verbosity :P
+# depot: a Python library of map-making utilities for Subway Builder
 
 ## Additions
 
@@ -73,10 +67,12 @@ existing demand data and config) are preserved.
 The method returns the copied destination paths. It is not included in `run_all()`.
 
 ## Requirements
-This library requires a shell.  Windows users must use WSL.  No support is provided 
+
+This library requires a shell.  Windows users must use WSL.  No support is provided
 for a non-WSL approach, but savvy users may be able to figure one out.
 
 This library is confirmed to work with the following Python package versions:
+
 | Package            | Version       |
 | ------------------ |:-------------:|
 | python             | 3.13.9        |
@@ -98,47 +94,48 @@ This library is confirmed to work with the following Python package versions:
 | unidecode          | 1.4.0         |
 | inflect            | 7.5.0         |
 
-Users can prepare a [conda](https://docs.conda.io/projects/conda/en/stable/index.html) 
+Users can prepare a [conda](https://docs.conda.io/projects/conda/en/stable/index.html)
 environment with these package versions using the supplied environment file:
 
     conda env create -f environment.yml
 
-For non-conda environment managers, ensure you have the appropriate versions listed 
-above along with any dependencies.  Users that do not already have a preferred 
-Python environment manager are recommended to use conda due to the provided 
-environment.yml file.  To install conda, at the link above, download the Miniforge 
-installer for your OS. Run it and follow the instructions.  Then use the above command 
+For non-conda environment managers, ensure you have the appropriate versions listed
+above along with any dependencies.  Users that do not already have a preferred
+Python environment manager are recommended to use conda due to the provided
+environment.yml file.  To install conda, at the link above, download the Miniforge
+installer for your OS. Run it and follow the instructions.  Then use the above command
 to replicate the environment that is confirmed to work for this library.
 
-In addition to the Python environment, all of the following CLI programs must be 
+In addition to the Python environment, all of the following CLI programs must be
 available within the path to create the non-demand files needed for custom maps:
-* node
-* [mapshaper](https://github.com/mbloch/mapshaper)
-* [osmium](https://osmcode.org/osmium-tool/)
-* java
-* [tippecanoe and tile-join](https://github.com/felt/tippecanoe)
-* sqlite3
-* jq
-* [pmtiles](https://github.com/protomaps/go-pmtiles/releases)
-* [planetiler.jar](https://github.com/onthegomap/planetiler/releases)
-* (Only if using the demand module to set up a local OSRM server) Docker
+- node
+- [mapshaper](https://github.com/mbloch/mapshaper)
+- [osmium](https://osmcode.org/osmium-tool/)
+- java
+- [tippecanoe and tile-join](https://github.com/felt/tippecanoe)
+- sqlite3
+- jq
+- [pmtiles](https://github.com/protomaps/go-pmtiles/releases)
+- [planetiler.jar](https://github.com/onthegomap/planetiler/releases)
+- (Only if using the demand module to set up a local OSRM server) Docker
 
-Except for planetiler.jar, these must be executable so that `depot` can 
-determine that they are available (e.g., if `pmtiles` is not executable, 
-it will be marked as missing).  The code will not run if any of these 
+Except for planetiler.jar, these must be executable so that `depot` can
+determine that they are available (e.g., if `pmtiles` is not executable,
+it will be marked as missing).  The code will not run if any of these
 requirements are missing.
 
 ## Installation
+
 In the repo directory, run
 
     pip install .
 
-The library is now installed and can be imported.  See `examples/` for scripts 
+The library is now installed and can be imported.  See `examples/` for scripts
 that use the library to build a map and generate special demand data.
 
 ## Usage
 
-At present, `depot` includes the ability to create the non-demand files for 
+At present, `depot` includes the ability to create the non-demand files for
 custom maps, and manipulate an existing demand data file.
 
 ### Generating maps
@@ -146,6 +143,7 @@ custom maps, and manipulate an existing demand data file.
 This is handled through the `depot.maps.MapGen` class.
 
 #### `MapGen` inputs
+
 | Parameter          | Description       |
 | ------------------ |:-------------:|
 | `city`             | str. 2-4 character city code.        |
@@ -180,6 +178,7 @@ This is handled through the `depot.maps.MapGen` class.
 | `debug`            | bool. Determines whether to output additional info to the pmtiles file (may control more in the future). Default: False |
 
 #### `MapGen` methods that you care about
+
 | Class method                 | Description                                                    |
 | ---------------------------- |:--------------------------------------------------------------:|
 | `extract_base_data`          | osmium extract for base layers                                 |
@@ -193,16 +192,17 @@ This is handled through the `depot.maps.MapGen` class.
 
 Except for the optional path to `copy_output_artifacts`, these methods take no inputs;
 they use the user-provided inputs when initializing the object.
-`extract_base_data` must be executed first; 
-`process_buildings` must be executed before `generate_pmtiles`; 
+`extract_base_data` must be executed first;
+`process_buildings` must be executed before `generate_pmtiles`;
 and `generate_pmtiles` must be executed before `add_labels`.
 
-Users may want to re-run `process_buildings` and `generate_pmtiles` multiple times to tweak the filtering and 
-simplification parameters.  Run `check_labels` to see what types of labels are available for your map and their 
-frequency to inform what you categorize for `add_labels`.  Users may want to re-run `add_labels` multiple times 
+Users may want to re-run `process_buildings` and `generate_pmtiles` multiple times to tweak the filtering and
+simplification parameters.  Run `check_labels` to see what types of labels are available for your map and their
+frequency to inform what you categorize for `add_labels`.  Users may want to re-run `add_labels` multiple times
 to decide which place tags should be in which categories.
 
 #### Labels
+
 Users may want to look at OSM's list of available 'place' keys: <https://wiki.openstreetmap.org/wiki/Key:place>
 The `check_labels` method reports what types of places are used in the map, and how often.
 
@@ -225,8 +225,9 @@ Experiment and see what provides the right amount of labeling.
 
 ### Demand data
 
-Depot offers the `depot.demand.DemandData` class to edit existing demand data files. 
+Depot offers the `depot.demand.DemandData` class to edit existing demand data files.
 This includes
+
 - sanitizing demand data (validates general file structure, removes empty points/pops, ensures the points' popIds, jobs, and residents counts are consistent with the pop data),
 - scaling demand data,
 - adding special demand,
@@ -240,10 +241,12 @@ For detailed documentation, users should look at the docstrings within the `src/
 The set of recognizable special-demand POIs is defined by `src/depot/special_demand_types.json`; [docs/special-demand-types.md](docs/special-demand-types.md) documents that taxonomy and how a point's type is recognized at runtime. How added points become distributed populations is covered in [docs/extra-demand.md](docs/extra-demand.md).
 
 ## Future plans
+
 - Incorporate the [US Demand Generator](https://github.com/rslurry/subwaybuilder-US-demand-data).
 
 ## Contributions
-This tool is designed to serve the needs of the map-making community. 
+
+This tool is designed to serve the needs of the map-making community.
 Feel free to submit Pull Requests with new features, optimizations, etc.
 
 ## Questions?  Issues?  Requests?
